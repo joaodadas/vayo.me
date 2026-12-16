@@ -1,0 +1,8 @@
+.env*
+**/.env*
+**/node_modules
+**/.next
+**/.turbo
+**/.git
+**/next-env.d.ts
+**/*.tsbuildinfo

@@ -3,7 +3,7 @@ import { trpcServer } from "@hono/trpc-server";
 import { createContext } from "./trpc/context";
 import { appRouter } from "./trpc/routers/index";
 import { auth } from "./lib/auth";
-import { privateSession } from "./lib/private-session";
+import { privateSession, protectedDeployment } from "./lib/private-session";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { logger } from "hono/logger";
@@ -17,13 +17,21 @@ import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { getR2, getR2PublicUrl, getR2Bucket } from "./lib/r2";
 
 const app = new Hono().basePath("/api");
-app.use(logger());
+if (process.env.VAYO_VERCEL_ORIGIN) {
+  app.use("/*", async (c, next) => {
+    c.header("Cache-Control", "private, no-store");
+    if (!protectedDeployment(c.req.raw)) return c.json({ error: "Forbidden" }, 403);
+    await next();
+  });
+} else {
+  app.use(logger());
+}
 app.use(
   "/*",
   cors({
     origin: (origin) => {
       const allowed = (process.env.CORS_ORIGIN || "").split(",");
-      if (origin.startsWith("chrome-extension://")) return origin;
+      if (!process.env.VAYO_VERCEL_ORIGIN && origin.startsWith("chrome-extension://")) return origin;
       return allowed.includes(origin) ? origin : allowed[0] || "";
     },
     allowMethods: ["GET", "POST", "OPTIONS"],
@@ -36,6 +44,7 @@ app.on(["POST", "GET"], "/auth/**", (c) => {
   const session = privateSession(c.req.raw);
   if (session && c.req.path === "/api/auth/get-session") return c.json(session);
   if (session && c.req.path === "/api/auth/sign-out") return c.json({ success: true });
+  if (process.env.VAYO_VERCEL_ORIGIN) return c.json({ error: "Use Vercel Authentication" }, 403);
   return auth.handler(c.req.raw);
 });
 
