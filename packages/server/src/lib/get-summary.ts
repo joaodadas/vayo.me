@@ -4,9 +4,12 @@ import { mergeBookmarkMetadata } from "@/lib/url-metadata";
 import Firecrawl from "@mendable/firecrawl-js";
 import { eq } from "drizzle-orm";
 
-const firecrawl = new Firecrawl({ apiKey: process.env.FIRECRAWL_API_KEY });
+const firecrawl = process.env.FIRECRAWL_API_KEY
+  ? new Firecrawl({ apiKey: process.env.FIRECRAWL_API_KEY })
+  : null;
 
 export const updateLinkSummary = async (itemId: string, url: string) => {
+  if (!firecrawl) return null;
   const existingItem = await db.query.item.findFirst({
     where: eq(item.id, itemId),
   });

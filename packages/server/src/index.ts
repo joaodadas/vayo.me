@@ -3,6 +3,7 @@ import { trpcServer } from "@hono/trpc-server";
 import { createContext } from "./trpc/context";
 import { appRouter } from "./trpc/routers/index";
 import { auth } from "./lib/auth";
+import { privateSession } from "./lib/private-session";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { logger } from "hono/logger";
@@ -31,7 +32,12 @@ app.use(
   })
 );
 
-app.on(["POST", "GET"], "/auth/**", (c) => auth.handler(c.req.raw));
+app.on(["POST", "GET"], "/auth/**", (c) => {
+  const session = privateSession(c.req.raw);
+  if (session && c.req.path === "/api/auth/get-session") return c.json(session);
+  if (session && c.req.path === "/api/auth/sign-out") return c.json({ success: true });
+  return auth.handler(c.req.raw);
+});
 
 app.use(
   "/trpc/*",
@@ -63,7 +69,7 @@ app.get("/getFolderById", async (c) => {
 });
 
 app.post("/upload-url", async (c) => {
-  const session = await auth.api.getSession({ headers: c.req.raw.headers });
+  const session = privateSession(c.req.raw) ?? await auth.api.getSession({ headers: c.req.raw.headers });
   if (!session) {
     return c.json({ error: "Unauthorized" }, 401);
   }

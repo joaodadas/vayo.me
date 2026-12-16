@@ -1,0 +1,34 @@
+[Unit]
+Description=VAYØ
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=0
+[Service]
+WorkingDirectory=/opt/vayo-joao/site/apps/web
+DynamicUser=yes
+RuntimeDirectory=vayo-joao
+RuntimeDirectoryMode=0700
+Environment=HOME=/run/vayo-joao
+LoadCredential=database:/etc/vayo-joao/site-database
+EnvironmentFile=/etc/vayo-joao/web.env
+Environment=NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 NODE_EXTRA_CA_CERTS=/opt/vayo-joao/supabase-ca.crt VAYO_OWNER_ID=owner
+ExecStart=/usr/bin/node private.cjs
+Restart=always
+RestartSec=8s
+TimeoutStopSec=15s
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectHome=true
+ProtectSystem=strict
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictSUIDSGID=yes
+CapabilityBoundingSet=
+UMask=0077
+LimitCORE=0
+MemoryMax=900M
+[Install]
+WantedBy=multi-user.target
