@@ -15,17 +15,18 @@ import {
 import type { z } from "zod";
 
 export function connect() {
-  const conf = JSON.parse(
-    readFileSync(process.env.CREDENTIALS_DIRECTORY + "/database", "utf8"),
+  const { ca, ...conf } = JSON.parse(
+    process.env.ACERVO_MCP_DATABASE ??
+      readFileSync(process.env.CREDENTIALS_DIRECTORY + "/database", "utf8"),
   );
   const pool = new Pool({
     ...conf,
-    max: 3,
+    max: 2,
     allowExitOnIdle: true,
     connectionTimeoutMillis: 9000,
     idleTimeoutMillis: 60000,
     ssl: {
-      ca: readFileSync("supabase-ca.crt", "utf8"),
+      ca: ca || readFileSync("supabase-ca.crt", "utf8"),
       rejectUnauthorized: true,
     },
   });

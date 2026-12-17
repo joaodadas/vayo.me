@@ -382,7 +382,7 @@ export default function Home() {
           }`}
           style={{ transform: glitchTransform }}
         >
-          VAYO
+          ACERVO
         </motion.h1>
         <motion.p
           initial={{ opacity: 0 }}

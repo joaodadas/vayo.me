@@ -42,14 +42,14 @@ export async function generateMetadata(
         type: "website",
         title: folder.name,
         description: "A home for your most amazing discoveries.",
-        url: `https://vayo.me/bookmarks/${folderId}`,
+        url: `${process.env.NEXT_PUBLIC_APP_URL}/bookmarks/${folderId}`,
       },
     };
   } catch (error) {
     console.error(error);
 
     return {
-      title: "VAYØ",
+      title: "Acervo",
       description: "A home for your most amazing discoveries.",
     };
   }

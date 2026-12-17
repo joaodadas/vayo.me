@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "VAYØ",
+  title: "Acervo",
   description: "A home for your most amazing discoveries.",
   icons: {
     icon: "/favicon.ico",
@@ -27,10 +27,10 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: "website",
-    title: "VAYØ",
+    title: "Acervo",
     description: "A home for your most amazing discoveries.",
-    url: "https://vayo.me",
-    siteName: "VAYØ",
+    url: process.env.NEXT_PUBLIC_APP_URL,
+    siteName: "Acervo",
     locale: "en_US",
   },
 };

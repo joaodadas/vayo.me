@@ -1,3 +1,4 @@
+import { clearSession } from "./lib/team";
 import "dotenv/config";
 import { trpcServer } from "@hono/trpc-server";
 import { createContext } from "./trpc/context";
@@ -20,7 +21,10 @@ const app = new Hono().basePath("/api");
 if (process.env.VAYO_VERCEL_ORIGIN) {
   app.use("/*", async (c, next) => {
     c.header("Cache-Control", "private, no-store");
-    if (!protectedDeployment(c.req.raw)) return c.json({ error: "Forbidden" }, 403);
+    if (!protectedDeployment(c.req.raw)) {
+      if (c.req.path === "/api/auth/get-session") return c.json(null);
+      return c.json({ error: "Forbidden" }, 403);
+    }
     await next();
   });
 } else {
@@ -43,7 +47,10 @@ app.use(
 app.on(["POST", "GET"], "/auth/**", (c) => {
   const session = privateSession(c.req.raw);
   if (session && c.req.path === "/api/auth/get-session") return c.json(session);
-  if (session && c.req.path === "/api/auth/sign-out") return c.json({ success: true });
+  if (session && c.req.path === "/api/auth/sign-out") {
+    if (process.env.VAYO_VERCEL_ORIGIN) c.header("Set-Cookie",clearSession());
+    return c.json({ success: true });
+  }
   if (process.env.VAYO_VERCEL_ORIGIN) return c.json({ error: "Use Vercel Authentication" }, 403);
   return auth.handler(c.req.raw);
 });
